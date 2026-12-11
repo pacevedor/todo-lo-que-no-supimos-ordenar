@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7edf0">
+<title>Todo lo que no supimos ordenar — Ciberpoema</title>
+<style>
+:root{
+ --ink:#342d39;--muted:#776c7b;--paper:#fbf6f0;--rose:#a85f78;
+ --panel:rgba(255,250,247,.78);--line:rgba(93,68,87,.2);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,"Times New Roman",serif;background:#f7edf0;transition:background 1.1s ease;overflow-x:hidden}
+body[data-scene="memory"]{background:radial-gradient(ellipse at 15% 15%,#fff5f1 0,transparent 42%),linear-gradient(135deg,#efd9df,#e8ddeb 52%,#f8e9dc)}
+body[data-scene="loss"]{background:radial-gradient(ellipse at 78% 18%,rgba(255,255,255,.7),transparent 36%),linear-gradient(145deg,#d9d5e8,#c9c4d8 55%,#e8dce7)}
+body[data-scene="dream"]{background:radial-gradient(ellipse at 55% 5%,#fff2c9 0,transparent 35%),linear-gradient(145deg,#f4dfb8,#e9c9a9 52%,#d9c9b8)}
+body[data-scene="silence"]{background:radial-gradient(ellipse at 50% 8%,rgba(174,170,218,.55),transparent 34%),linear-gradient(145deg,#242b49,#41415f 60%,#66546b);color:#f8eff4}
+body[data-scene="silence"] .subtitle,body[data-scene="silence"] .intro,body[data-scene="silence"] .instructions,body[data-scene="silence"] .note,body[data-scene="silence"] footer{color:#e1d5e7}
+body[data-scene="silence"] .workspace{background:rgba(20,24,48,.35);border-color:rgba(255,255,255,.25)}
+body[data-scene="silence"] .fragment{background:rgba(250,242,250,.92);color:#332d42}
+body[data-scene="silence"] .reveal{background:rgba(244,235,249,.95);color:#332d42}
+body[data-scene="silence"] .hint{color:#f4d5e2}
+header{max-width:1000px;margin:auto;padding:48px 24px 18px;text-align:center;position:relative}
+.eyebrow{font:600 11px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--rose)}
+h1{font-size:clamp(38px,6vw,68px);font-weight:400;line-height:1.02;margin:18px 0 12px;letter-spacing:-.045em}
+.subtitle{font-style:italic;color:var(--muted);font-size:18px}
+.intro{max-width:640px;margin:22px auto 0;line-height:1.75;font-size:16px;color:#625968}
+main{max-width:1020px;margin:auto;padding:12px 24px 65px}
+.instructions{text-align:center;font:11px Arial,sans-serif;letter-spacing:.12em;color:var(--muted);margin:16px 0 13px}
+.scene-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 18px}
+.scene-label{font:11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.scene-btn{font:12px Arial,sans-serif;border:1px solid var(--line);background:rgba(255,255,255,.48);color:var(--ink);padding:9px 13px;border-radius:999px;cursor:pointer;transition:.25s}
+.scene-btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+body[data-scene="silence"] .scene-btn{color:#f7edf4;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+body[data-scene="silence"] .scene-btn[aria-pressed="true"]{background:#f7edf4;color:#302b45}
+.workspace{position:relative;min-height:420px;padding:28px;border:1px solid var(--line);border-radius:26px;background:var(--panel);box-shadow:0 20px 60px rgba(54,39,57,.09);overflow:hidden;backdrop-filter:blur(5px);transition:background .8s,border-color .8s}
+.workspace:before{content:"";position:absolute;inset:12px;border:1px dashed var(--line);border-radius:18px;pointer-events:none}
+.workspace:after{content:"✳";position:absolute;right:28px;top:20px;font-size:25px;color:rgba(168,95,120,.28);pointer-events:none}
+.words{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:13px;min-height:360px}
+.fragment{border:1px solid rgba(157,83,107,.25);border-radius:999px;padding:12px 17px;background:#fffaf6;color:var(--ink);font:italic 17px Georgia,serif;box-shadow:0 5px 14px rgba(60,42,55,.06);cursor:grab;transition:transform .2s,box-shadow .2s,background .3s;user-select:none;touch-action:pan-y}
+.fragment:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 9px 20px rgba(60,42,55,.12)}
+.fragment:active{cursor:grabbing}
+.fragment.selected{background:#f1dce5;border-color:var(--rose);transform:translateY(-2px)}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:21px 0}
+button.action{border:1px solid var(--rose);border-radius:999px;padding:12px 19px;background:var(--rose);color:white;font:600 12px Arial,sans-serif;letter-spacing:.04em;cursor:pointer;transition:.2s}
+button.action.secondary{background:transparent;color:var(--rose)}
+button.action:hover{filter:brightness(1.06);transform:translateY(-1px)}
+body[data-scene="silence"] button.action{background:#e7c4d5;color:#302b45;border-color:#e7c4d5}
+body[data-scene="silence"] button.action.secondary{background:transparent;color:#f8eaf2;border-color:#f8eaf2}
+.hint{text-align:center;min-height:30px;color:var(--rose);font-style:italic;font-size:15px;line-height:1.5}
+.reveal{display:none;margin:26px auto 0;max-width:670px;padding:30px 32px;border-radius:22px;background:rgba(248,239,246,.9);border:1px solid rgba(157,83,107,.2);text-align:center;color:#342d39;box-shadow:0 12px 35px rgba(60,42,55,.07)}
+.reveal.show{display:block;animation:appear .7s ease}
+.reveal h2{font-weight:400;font-size:27px;margin:0 0 18px}
+.poem{font-size:19px;line-height:1.9;white-space:pre-line}
+.note{font:11px/1.7 Arial,sans-serif;color:var(--muted);text-align:center;margin:30px auto 0;max-width:620px}
+footer{text-align:center;padding:0 20px 34px;color:var(--muted);font:10px Arial,sans-serif;letter-spacing:.15em}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){header{padding-top:34px}.workspace{padding:18px;min-height:460px}.words{min-height:400px}.fragment{font-size:15px;padding:11px 14px}.reveal{padding:24px 18px}.scene-label{width:100%;text-align:center;margin:0 0 3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-scene="memory">
+<header>
+ <div class="eyebrow">Experimento de poesía digital · 01</div>
+ <h1>Todo lo que<br>no supimos ordenar</h1>
+ <div class="subtitle">Un poema para leer con las manos</div>
+ <p class="intro">Hay recuerdos que no llegan en fila. Una palabra llama a otra, una ausencia cambia de lugar y, de pronto, la historia que creíamos conocer se transforma.</p>
+</header>
+<main>
+ <p class="instructions">MUEVE LOS FRAGMENTOS · PÚLSALOS · CAMBIA EL PAISAJE</p>
+ <nav class="scene-bar" aria-label="Elegir atmósfera del poema">
+  <span class="scene-label">Cambiar paisaje</span>
+  <button class="scene-btn" data-choice="memory" aria-pressed="true">Lo que recordamos</button>
+  <button class="scene-btn" data-choice="loss" aria-pressed="false">Lo que perdimos</button>
+  <button class="scene-btn" data-choice="dream" aria-pressed="false">Lo que imaginamos</button>
+  <button class="scene-btn" data-choice="silence" aria-pressed="false">Lo que no dijimos</button>
+ </nav>
+ <section class="workspace" aria-label="Espacio interactivo para ordenar los versos">
+  <div class="words" id="words">
+   <button class="fragment" draggable="true" data-secret="A veces, recordar es inventar una puerta.">la memoria</button>
+   <button class="fragment" draggable="true" data-secret="No todo lo que se rompe hace ruido.">se quedó</button>
+   <button class="fragment" draggable="true" data-secret="Hay despedidas que siguen viviendo en los objetos.">debajo</button>
+   <button class="fragment" draggable="true" data-secret="El tiempo también desordena los nombres.">de la lengua</button>
+   <button class="fragment" draggable="true" data-secret="Lo que callamos encuentra otros caminos para volver.">como una palabra</button>
+   <button class="fragment" draggable="true" data-secret="Quizá ninguna versión sea la verdadera, y todas nos pertenezcan.">que no termina</button>
+   <button class="fragment" draggable="true" data-secret="Aun así, algo permanece: la posibilidad de volver a nombrarlo.">de pronunciarse</button>
+   <button class="fragment" draggable="true" data-secret="También el desorden puede ser una forma de hogar.">en voz baja</button>
+   <button class="fragment" draggable="true" data-secret="No existe un orden capaz de contener todo lo que sentimos.">por si alguien</button>
+   <button class="fragment" draggable="true" data-secret="A veces basta mover una palabra para que cambie el mundo.">la escucha</button>
+  </div>
+ </section>
+ <div class="controls">
+  <button class="action secondary" id="shuffle">Desordenar los versos</button>
+  <button class="action" id="revealBtn">Leer una posible versión</button>
+  <button class="action secondary" id="reset">Volver al comienzo</button>
+ </div>
+ <p class="hint" id="hint" aria-live="polite">Toca cualquier fragmento: cada uno esconde otro pequeño poema.</p>
+ <section class="reveal" id="reveal">
+  <h2>Una forma de decirlo</h2>
+  <div class="poem">La memoria se quedó debajo
+de la lengua,
+como una palabra que no termina
+de pronunciarse en voz baja,
+por si alguien la escucha.
+
+Pero este no es el único orden posible.
+El poema también sucede
+cuando decides moverlo.</div>
+ </section>
+ <p class="note">El paisaje puede cambiar por elección o acompañar el azar de tus versos. No hay una lectura definitiva: cada recorrido transforma el poema.</p>
+</main>
+<footer>FIN / O PRINCIPIO</footer>
+<script>
+const area=document.getElementById('words'),hint=document.getElementById('hint'),reveal=document.getElementById('reveal');
+const scenes=['memory','loss','dream','silence'];
+const sceneNames={memory:'Lo que recordamos',loss:'Lo que perdimos',dream:'Lo que imaginamos',silence:'Lo que no dijimos'};
+let dragged=null,autoScene=true,lastScene='memory';
+[...area.children].forEach((el,i)=>el.dataset.order=i);
+function setScene(scene){
+ document.body.dataset.scene=scene;
+ document.querySelectorAll('.scene-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===scene)));
+ lastScene=scene;
+}
+function nextScene(){
+ const current=scenes.indexOf(document.body.dataset.scene);
+ setScene(scenes[(current+1)%scenes.length]);
+ hint.textContent='El paisaje cambió: '+sceneNames[document.body.dataset.scene]+'. ¿Cómo se lee ahora?';
+}
+document.querySelectorAll('.scene-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ autoScene=false;setScene(btn.dataset.choice);
+ hint.textContent='Elegiste «'+sceneNames[btn.dataset.choice]+'». El poema ahora habita este paisaje.';
+}));
+function shuffle(){
+ const items=[...area.children];
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+ items.forEach(el=>area.appendChild(el));reveal.classList.remove('show');
+ if(autoScene)nextScene();else hint.textContent='Los versos cambiaron de lugar. El paisaje sigue siendo tu elección.';
+}
+area.querySelectorAll('.fragment').forEach(el=>{
+ el.addEventListener('click',()=>{
+  const was=el.classList.contains('selected');
+  area.querySelectorAll('.fragment').forEach(x=>x.classList.remove('selected'));
+  if(!was){el.classList.add('selected');hint.textContent=el.dataset.secret;}
+  else hint.textContent='Toca otro fragmento para abrir otro recuerdo.';
+ });
+ el.addEventListener('dragstart',e=>{dragged=el;e.dataTransfer.effectAllowed='move';});
+ el.addEventListener('dragover',e=>e.preventDefault());
+ el.addEventListener('drop',e=>{
+  e.preventDefault();
+  if(dragged&&dragged!==el){
+   const rect=el.getBoundingClientRect(),after=e.clientX>rect.left+rect.width/2;
+   area.insertBefore(dragged,after?el.nextSibling:el);
+   reveal.classList.remove('show');
+   if(autoScene)nextScene();else hint.textContent='Has cambiado el lugar de una palabra. Lee de nuevo: algo puede haber cambiado.';
+  }
+ });
+});
+document.getElementById('shuffle').addEventListener('click',shuffle);
+document.getElementById('revealBtn').addEventListener('click',()=>{
+ reveal.classList.toggle('show');
+ hint.textContent=reveal.classList.contains('show')?'Esta es solo una de las formas posibles del poema.':'La versión posible se ha guardado en silencio.';
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ [...area.children].sort((a,b)=>Number(a.dataset.order)-Number(b.dataset.order)).forEach(el=>area.appendChild(el));
+ area.querySelectorAll('.fragment').forEach(x=>x.classList.remove('selected'));
+ reveal.classList.remove('show');autoScene=true;setScene('memory');
+ hint.textContent='El poema vuelve a empezar. Puedes darle otro orden.';
+});
+</script>
+</body>
+</html>
